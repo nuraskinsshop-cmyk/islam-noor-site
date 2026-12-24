@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ground: #f2f5f4;
+  --color-surface: #ffffff;
+  --color-border: #d5dedb;
+  --color-ink: #0d1a17;
+  --color-muted: #5a6b66;
+  --color-accent: #10705c;
+  --color-accent-soft: #d9ebe5;
+
+  --color-state-idle: #8b9995;
+  --color-state-running: #a86a08;
+  --color-state-done: #10705c;
+  --color-state-failed: #a8342b;
+
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-arabic: "Noto Naskh Arabic", "Amiri", serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ground: #0a1311;
+    --color-surface: #111e1b;
+    --color-border: #22352f;
+    --color-ink: #eaf2ef;
+    --color-muted: #91a49e;
+    --color-accent: #4cc4a3;
+    --color-accent-soft: #16302a;
+    --color-state-idle: #6d7f7a;
+    --color-state-running: #d9a441;
+    --color-state-done: #4cc4a3;
+    --color-state-failed: #e07a70;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-ground: #0a1311;
+  --color-surface: #111e1b;
+  --color-border: #22352f;
+  --color-ink: #eaf2ef;
+  --color-muted: #91a49e;
+  --color-accent: #4cc4a3;
+  --color-accent-soft: #16302a;
+  --color-state-idle: #6d7f7a;
+  --color-state-running: #d9a441;
+  --color-state-done: #4cc4a3;
+  --color-state-failed: #e07a70;
+}
+
+:root[data-theme="light"] {
+  --color-ground: #f2f5f4;
+  --color-surface: #ffffff;
+  --color-border: #d5dedb;
+  --color-ink: #0d1a17;
+  --color-muted: #5a6b66;
+  --color-accent: #10705c;
+  --color-accent-soft: #d9ebe5;
+  --color-state-idle: #8b9995;
+  --color-state-running: #a86a08;
+  --color-state-done: #10705c;
+  --color-state-failed: #a8342b;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+[dir="rtl"],
+.arabic {
+  font-family: var(--font-arabic);
+  font-size: 1.25em;
+  line-height: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

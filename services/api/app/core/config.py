@@ -1,0 +1,50 @@
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, PostgresDsn, RedisDsn
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    environment: Literal["local", "staging", "production"] = "local"
+    debug: bool = False
+    api_prefix: str = "/api/v1"
+
+    database_url: PostgresDsn
+    redis_url: RedisDsn
+
+    session_secret: str = Field(min_length=32)
+    token_encryption_key: str = Field(min_length=32)
+    cors_origins: list[str] = ["http://localhost:3000"]
+
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    github_client_id: str = ""
+    github_client_secret: str = ""
+
+    storage_endpoint: str = ""
+    storage_bucket: str = "noor-studio"
+    storage_access_key: str = ""
+    storage_secret_key: str = ""
+
+    llm_api_key: str = ""
+    llm_model: str = "claude-sonnet-4-5"
+    tts_api_key: str = ""
+
+    render_max_duration_seconds: int = 180
+    render_width: int = 1080
+    render_height: int = 1920
+    render_fps: int = 30
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment == "production"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]
