@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     token_encryption_key: str = Field(min_length=32)
     cors_origins: list[str] = ["http://localhost:3000"]
 
+    # Adresses publiques : le callback OAuth revient sur l'API, puis renvoie
+    # l'utilisateur sur le frontend. Les deux doivent etre joignables de l'exterieur.
+    frontend_url: str = "http://localhost:3000"
+    public_api_url: str = "http://localhost:8000"
+
     google_client_id: str = ""
     google_client_secret: str = ""
     github_client_id: str = ""

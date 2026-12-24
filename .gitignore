@@ -16,3 +16,6 @@ media/
 *.mp4
 *.wav
 .DS_Store
+
+# artefacts de build Python
+*.egg-info/
