@@ -24,7 +24,7 @@ Chaque étape se termine par quelque chose d'exécutable et de démontrable. Auc
 Vérifié contre PostgreSQL 16 : 14 tests automatisés, dont le cloisonnement
 par propriétaire, et un parcours navigateur complet sur les trois écrans.
 
-## Étape 2 — Corpus de sources
+## Étape 2 — Corpus de sources *(fait)*
 
 - Chargement du corpus (versets, hadiths, références, degrés, traductions)
 - Recherche plein texte et par thème

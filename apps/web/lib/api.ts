@@ -128,3 +128,39 @@ export const projects = {
     apiFetch<Project>(`/projects/${id}`, { method: "PATCH", body: JSON.stringify(payload) }),
   remove: (id: string) => apiFetch<void>(`/projects/${id}`, { method: "DELETE" }),
 };
+
+export type SourceKind = "verset" | "hadith";
+export type SourceGrade = "mutawatir" | "sahih" | "hasan" | "daif";
+
+export interface Source {
+  id: string;
+  kind: SourceKind;
+  reference: string;
+  collection: string;
+  chapter_name: string | null;
+  text_arabic: string | null;
+  translations: Record<string, string>;
+  grade: SourceGrade;
+  attribution: string | null;
+  themes: string[];
+  label: string;
+}
+
+export interface SourcePage {
+  items: Source[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export const sources = {
+  search: (params: { q?: string; theme?: string; limit?: number; offset?: number }) => {
+    const search = new URLSearchParams();
+    if (params.q) search.set("q", params.q);
+    if (params.theme) search.set("theme", params.theme);
+    search.set("limit", String(params.limit ?? 20));
+    search.set("offset", String(params.offset ?? 0));
+    return apiFetch<SourcePage>(`/sources?${search}`);
+  },
+  themes: () => apiFetch<{ themes: string[] }>("/sources/themes"),
+};

@@ -13,7 +13,7 @@ import pytest
 os.environ.setdefault("SESSION_SECRET", "secret-de-test-suffisamment-long-pour-passer")
 os.environ.setdefault("TOKEN_ENCRYPTION_KEY", "4Ej1aYQvK9mWx2pZ8nB7cR0tL5sH3dG6uF1iO9kT2vA=")
 os.environ.setdefault(
-    "DATABASE_URL", "postgresql+asyncpg://noor:noor@127.0.0.1:5432/noor"
+    "DATABASE_URL", "postgresql+asyncpg://noor:noor@127.0.0.1:5432/noor_test"
 )
 os.environ.setdefault("REDIS_URL", "redis://127.0.0.1:6379/0")
 
@@ -48,7 +48,7 @@ async def clean_tables() -> AsyncIterator[None]:
     async with SessionFactory() as session:
         from sqlalchemy import text
 
-        await session.execute(text("TRUNCATE users CASCADE"))
+        await session.execute(text("TRUNCATE users, sources CASCADE"))
         await session.commit()
 
 

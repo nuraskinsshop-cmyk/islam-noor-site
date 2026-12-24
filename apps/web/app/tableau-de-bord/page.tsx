@@ -101,6 +101,13 @@ export default function TableauDeBordPage() {
             </p>
           ) : null}
         </div>
+        <div className="flex items-center gap-2">
+        <a
+          href="/bibliotheque"
+          className="rounded-md border border-[var(--color-border)] px-3 py-2 text-sm transition-colors hover:bg-[var(--color-surface)]"
+        >
+          Sources
+        </a>
         <button
           type="button"
           onClick={handleLogout}
@@ -108,6 +115,7 @@ export default function TableauDeBordPage() {
         >
           Se déconnecter
         </button>
+        </div>
       </header>
 
       <form onSubmit={handleCreate} className="flex flex-col gap-3">

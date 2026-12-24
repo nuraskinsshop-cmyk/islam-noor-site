@@ -42,6 +42,20 @@ class Settings(BaseSettings):
     llm_model: str = "claude-sonnet-4-5"
     tts_api_key: str = ""
 
+    # Jeux de donnees du corpus. Configurables : le texte des sources ne doit
+    # jamais etre code en dur dans l'application.
+    corpus_quran_arabic_url: str = (
+        "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/"
+        "editions/ara-quranacademy.json"
+    )
+    corpus_quran_french_url: str = (
+        "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/"
+        "editions/fra-muhammadhamidul.json"
+    )
+    corpus_quran_info_url: str = (
+        "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/info.json"
+    )
+
     render_max_duration_seconds: int = 180
     render_width: int = 1080
     render_height: int = 1920
