@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 
 import {
   ApiError,
+  assets as assetsApi,
   job as jobApi,
   projects,
   script as scriptApi,
   type Job,
+  type MediaAsset,
   type Project,
   type Script,
 } from "@/lib/api";
@@ -36,6 +38,7 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
   const [project, setProject] = useState<Project | null>(null);
   const [draft, setDraft] = useState<Script | null>(null);
   const [run, setRun] = useState<Job | null>(null);
+  const [files, setFiles] = useState<MediaAsset[]>([]);
   const [starting, setStarting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
@@ -52,6 +55,7 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
         if (!(caught instanceof ApiError && caught.status === 404)) throw caught;
         setDraft(null);
       }
+      setFiles(await assetsApi.list(id));
       try {
         setRun(await jobApi.get(id));
       } catch (caught) {
@@ -167,6 +171,58 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
           </button>
         </section>
       )}
+
+      {files.length > 0 ? (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-lg font-medium">Résultat</h2>
+          {(() => {
+            const piste = files.find((f) => f.kind === "audio");
+            const vtt = files.find((f) => f.kind === "sous_titres");
+            return (
+              <div className="flex flex-col gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+                {piste ? (
+                  <>
+                    <p className="text-xs text-[var(--color-muted)]">
+                      Voix off ·{" "}
+                      <span className="tabular-nums">
+                        {piste.duration_seconds?.toFixed(1)} s
+                      </span>{" "}
+                      · moteur « {piste.producer} »
+                    </p>
+                    {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+                    <audio
+                      controls
+                      preload="none"
+                      src={assetsApi.fileUrl(id, piste.id)}
+                      className="w-full"
+                    />
+                  </>
+                ) : null}
+                <ul className="flex flex-wrap gap-3 text-xs">
+                  {files
+                    .filter((f) => f.kind === "sous_titres" || f.kind === "video")
+                    .map((f) => (
+                      <li key={f.id}>
+                        <a
+                          href={assetsApi.fileUrl(id, f.id)}
+                          className="text-[var(--color-accent)] underline"
+                        >
+                          Télécharger {f.mime_type.includes("vtt") ? "les sous-titres (VTT)" : f.kind === "video" ? "la vidéo" : "les sous-titres (SRT)"}
+                        </a>
+                      </li>
+                    ))}
+                </ul>
+                {vtt ? (
+                  <p className="text-xs text-[var(--color-muted)]">
+                    Les sous-titres sont calés sur la durée réelle de chaque
+                    piste, mesurée après synthèse.
+                  </p>
+                ) : null}
+              </div>
+            );
+          })()}
+        </section>
+      ) : null}
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

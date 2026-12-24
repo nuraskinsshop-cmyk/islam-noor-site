@@ -18,19 +18,19 @@ from app.services.planner.base import (
 NAME = "local"
 
 _THEME_PHRASES: dict[str, tuple[str, str]] = {
-    "patience": ("l'endurance face a l'epreuve", "ce que la patience change"),
+    "patience": ("l'endurance face à l'épreuve", "ce que la patience change"),
     "gratitude": ("la reconnaissance des bienfaits", "pourquoi remercier change le regard"),
-    "priere": ("la place de la priere", "ce que la priere ancre au quotidien"),
+    "priere": ("la place de la prière", "ce que la prière ancre au quotidien"),
     "charite": ("le partage avec les autres", "ce que donner produit"),
-    "repentir": ("le retour apres la faute", "la porte qui reste ouverte"),
-    "confiance": ("la confiance placee en Allah", "ce que la confiance apaise"),
-    "epreuve": ("le sens de l'epreuve", "ce que traverse celui qui endure"),
-    "justice": ("l'equite entre les gens", "ce que la justice protege"),
-    "savoir": ("la valeur du savoir", "ce que la reflexion ouvre"),
-    "humilite": ("l'humilite devant Allah", "ce que l'orgueil coute"),
+    "repentir": ("le retour après la faute", "la porte qui reste ouverte"),
+    "confiance": ("la confiance placée en Allah", "ce que la confiance apaise"),
+    "epreuve": ("le sens de l'épreuve", "ce que traverse celui qui endure"),
+    "justice": ("l'équité entre les gens", "ce que la justice protège"),
+    "savoir": ("la valeur du savoir", "ce que la réflexion ouvre"),
+    "humilite": ("l'humilité devant Allah", "ce que l'orgueil coûte"),
 }
 
-_DEFAULT_PHRASES = ("ce rappel", "ce qu'il change dans une journee")
+_DEFAULT_PHRASES = ("ce rappel", "ce qu'il change dans une journée")
 
 
 # Debuts de phrase qui formulent une consigne : « Explique la patience » doit
@@ -86,15 +86,15 @@ class LocalPlanner:
             PlannedScene(
                 role=SceneRole.ACCROCHE,
                 narration=f"Une question simple : {subject} ?",
-                visual_intent="fond sobre, texte centre, entree lente",
+                visual_intent="fond sobre, texte centré, entrée lente",
             ),
             PlannedScene(
                 role=SceneRole.CONTEXTE,
                 narration=(
-                    f"Avant de repondre, posons {angle}. "
-                    "Le Coran en parle avec des mots precis."
+                    f"Avant de répondre, posons {angle}. "
+                    "Le Coran en parle avec des mots précis."
                 ),
-                visual_intent="degrade calme, texte en bas",
+                visual_intent="dégradé calme, texte en bas",
             ),
         ]
 
@@ -104,7 +104,7 @@ class LocalPlanner:
                     role=SceneRole.CITATION,
                     # Volontairement vide : le texte est recopie depuis la base.
                     narration="",
-                    visual_intent="fond fonce, citation centree, reference visible",
+                    visual_intent="fond foncé, citation centrée, référence visible",
                     source_id=chosen.id,
                 )
             )
@@ -114,7 +114,7 @@ class LocalPlanner:
                 role=SceneRole.EXPLICATION,
                 narration=(
                     f"Ce passage dit {payoff}. "
-                    "Il ne promet pas la facilite, il indique une direction."
+                    "Il ne promet pas la facilité, il indique une direction."
                 ),
                 visual_intent="fond clair, texte progressif",
             )
@@ -122,8 +122,8 @@ class LocalPlanner:
         scenes.append(
             PlannedScene(
                 role=SceneRole.CONCLUSION,
-                narration="Gardez cette reference, et revenez-y quand le besoin se presente.",
-                visual_intent="fond sobre, reference rappelee en bas",
+                narration="Gardez cette référence, et revenez-y quand le besoin se présente.",
+                visual_intent="fond sobre, référence rappelée en bas",
             )
         )
 

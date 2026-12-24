@@ -40,7 +40,14 @@ class Settings(BaseSettings):
 
     llm_api_key: str = ""
     llm_model: str = "claude-sonnet-4-5"
-    tts_api_key: str = ""
+
+    # Stockage local des fichiers produits (voix, sous-titres, video).
+    storage_dir: str = "./var/media"
+
+    # Synthese vocale. Sans cle, la chaine bascule sur espeak-ng.
+    tts_api_key: str | None = None
+    tts_voice_id: str | None = None
+    tts_model: str = "eleven_multilingual_v2"
 
     # Jeux de donnees du corpus. Configurables : le texte des sources ne doit
     # jamais etre code en dur dans l'application.

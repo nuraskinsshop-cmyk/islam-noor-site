@@ -51,7 +51,7 @@ par propriétaire, et un parcours navigateur complet sur les trois écrans.
 
 **Livrable** : lancer un travail et suivre ses étapes en direct.
 
-## Étape 5 — Voix off et sous-titres
+## Étape 5 — Voix off et sous-titres *(fait)*
 
 - TTS multi-voix (FR/AR/EN), stockage de la piste
 - Alignement au mot pour les sous-titres

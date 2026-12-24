@@ -260,3 +260,23 @@ export const job = {
     return () => source.close();
   },
 };
+
+export type MediaKind =
+  | "fond" | "audio" | "texture" | "voix"
+  | "sous_titres" | "video" | "miniature";
+
+export interface MediaAsset {
+  id: string;
+  kind: MediaKind;
+  mime_type: string;
+  bytes_size: number;
+  duration_seconds: number | null;
+  producer: string;
+}
+
+export const assets = {
+  list: (projectId: string) => apiFetch<MediaAsset[]>(`/projects/${projectId}/media`),
+  /** URL directe du fichier ; le serveur vérifie le propriétaire. */
+  fileUrl: (projectId: string, assetId: string) =>
+    `${API_URL}/projects/${projectId}/media/${assetId}/fichier`,
+};

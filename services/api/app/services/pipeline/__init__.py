@@ -4,7 +4,7 @@ Importer ce paquet enregistre toutes les etapes disponibles : les modules
 d'etapes s'enregistrent par decorateur, il faut donc les importer ici.
 """
 
-from app.services.pipeline import stages  # noqa: F401 - enregistre les etapes
+from app.services.pipeline import stages, voice_stages  # noqa: F401 - enregistre les etapes
 from app.services.pipeline.runner import (
     StageContext,
     StageFailed,

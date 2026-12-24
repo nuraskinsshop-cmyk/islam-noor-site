@@ -1,11 +1,12 @@
 from fastapi import APIRouter
 
-from app.api.routes import auth, health, job, projects, script, sources
+from app.api.routes import auth, health, job, media, projects, script, sources
 
 api_router = APIRouter()
 api_router.include_router(health.router, tags=["health"])
 api_router.include_router(auth.router, tags=["auth"])
 api_router.include_router(projects.router)
 api_router.include_router(job.router)
+api_router.include_router(media.router)
 api_router.include_router(script.router)
 api_router.include_router(sources.router)

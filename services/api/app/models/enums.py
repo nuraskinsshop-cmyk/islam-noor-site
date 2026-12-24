@@ -111,11 +111,15 @@ class JobStatus(StrEnum):
 
 
 class MediaKind(StrEnum):
-    """Nature d'un media de la banque locale."""
+    """Nature d'un fichier produit ou utilise par un projet."""
 
     FOND = "fond"
     AUDIO = "audio"
     TEXTURE = "texture"
+    VOIX = "voix"
+    SOUS_TITRES = "sous_titres"
+    VIDEO = "video"
+    MINIATURE = "miniature"
 
 
 class PublicationStatus(StrEnum):
