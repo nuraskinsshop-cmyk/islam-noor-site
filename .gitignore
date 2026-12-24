@@ -19,3 +19,7 @@ media/
 
 # artefacts de build Python
 *.egg-info/
+
+# artefacts generes par TypeScript / Next
+*.tsbuildinfo
+next-env.d.ts

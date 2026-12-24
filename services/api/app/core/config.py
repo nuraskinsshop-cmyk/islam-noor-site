@@ -19,7 +19,9 @@ class Settings(BaseSettings):
 
     session_secret: str = Field(min_length=32)
     token_encryption_key: str = Field(min_length=32)
-    cors_origins: list[str] = ["http://localhost:3000"]
+    # localhost et 127.0.0.1 sont deux origines distinctes pour le navigateur :
+    # en lister une seule casse silencieusement les appels depuis l'autre.
+    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
     # Adresses publiques : le callback OAuth revient sur l'API, puis renvoie
     # l'utilisateur sur le frontend. Les deux doivent etre joignables de l'exterieur.
@@ -52,4 +54,4 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()  # type: ignore[call-arg]
+    return Settings()

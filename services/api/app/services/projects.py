@@ -48,7 +48,9 @@ async def get_project(
     return result.scalar_one_or_none()
 
 
-async def create_project(session: AsyncSession, *, owner_id: uuid.UUID, **fields: object) -> Project:
+async def create_project(
+    session: AsyncSession, *, owner_id: uuid.UUID, **fields: object
+) -> Project:
     project = Project(owner_id=owner_id, **fields)
     session.add(project)
     await session.flush()

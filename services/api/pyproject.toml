@@ -51,3 +51,7 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+# Une seule boucle pour toute la session : le pool de connexions du moteur est
+# cree une fois et doit rester dans la boucle qui l'a ouvert.
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"

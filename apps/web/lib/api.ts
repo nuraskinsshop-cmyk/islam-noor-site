@@ -7,20 +7,44 @@ export class ApiError extends Error {
   ) {
     super(message);
   }
+
+  get isUnauthenticated(): boolean {
+    return this.status === 401;
+  }
 }
 
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
-    ...init,
-    credentials: "include",
-    headers: { "Content-Type": "application/json", ...init?.headers },
-  });
-
-  if (!response.ok) {
-    throw new ApiError(`Requête échouée : ${path}`, response.status);
+/** Toutes les requêtes portent le cookie de session : il est httpOnly, jamais lu en JS. */
+async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: { "Content-Type": "application/json", ...init?.headers },
+    });
+  } catch {
+    throw new ApiError("Le serveur est injoignable. Vérifiez qu'il est démarré.", 0);
   }
 
-  return (await response.json()) as T;
+  if (!response.ok) {
+    throw new ApiError(await readError(response), response.status);
+  }
+
+  return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+}
+
+async function readError(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { detail?: unknown };
+    if (typeof body.detail === "string") return body.detail;
+    if (Array.isArray(body.detail)) {
+      const first = body.detail[0] as { msg?: string } | undefined;
+      if (first?.msg) return first.msg;
+    }
+  } catch {
+    // Corps illisible : on retombe sur un message générique.
+  }
+  return "La requête a échoué.";
 }
 
 export type PipelineStage =
@@ -35,4 +59,72 @@ export type PipelineStage =
   | "rendu"
   | "publication";
 
-export type JobStatus = "en_attente" | "en_cours" | "termine" | "echec";
+export type ProjectStatus =
+  | "brouillon"
+  | "en_production"
+  | "a_valider"
+  | "pret"
+  | "publie"
+  | "echec";
+
+export type VideoFormat = "9:16" | "1:1" | "16:9";
+
+export type AuthProvider = "google" | "github";
+
+export interface User {
+  id: string;
+  email: string;
+  display_name: string;
+  avatar_url: string | null;
+  role: "membre" | "editeur" | "admin";
+  monthly_video_quota: number;
+  videos_used_this_period: number;
+  quota_remaining: number;
+  created_at: string;
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  idea: string;
+  status: ProjectStatus;
+  video_format: VideoFormat;
+  target_duration_seconds: number;
+  language: string;
+  tone: string | null;
+  requires_human_review: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProjectPage {
+  items: Project[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface NewProject {
+  idea: string;
+  title?: string;
+  video_format?: VideoFormat;
+  target_duration_seconds?: number;
+  language?: string;
+}
+
+export const auth = {
+  me: () => apiFetch<User>("/auth/me"),
+  providers: () => apiFetch<{ available: AuthProvider[] }>("/auth/providers"),
+  logout: () => apiFetch<void>("/auth/logout", { method: "POST" }),
+  loginUrl: (provider: AuthProvider) => `${API_URL}/auth/${provider}/login`,
+};
+
+export const projects = {
+  list: (status?: ProjectStatus) =>
+    apiFetch<ProjectPage>(`/projects${status ? `?statut=${status}` : ""}`),
+  create: (payload: NewProject) =>
+    apiFetch<Project>("/projects", { method: "POST", body: JSON.stringify(payload) }),
+  update: (id: string, payload: Partial<NewProject & { status: ProjectStatus }>) =>
+    apiFetch<Project>(`/projects/${id}`, { method: "PATCH", body: JSON.stringify(payload) }),
+  remove: (id: string) => apiFetch<void>(`/projects/${id}`, { method: "DELETE" }),
+};

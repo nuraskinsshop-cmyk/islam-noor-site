@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const PIPELINE = [
   { stage: "Script", detail: "Découpé en scènes, avec une intention visuelle par scène." },
   { stage: "Sources", detail: "Chaque citation vient du corpus vérifié, jamais du modèle." },
@@ -19,6 +21,20 @@ export default function Home() {
           Écrivez une phrase. Le studio écrit le script, retrouve le verset ou le
           hadith exact, enregistre la voix off, monte et rend la vidéo verticale.
         </p>
+        <div className="flex gap-3">
+          <Link
+            href="/connexion"
+            className="rounded-md bg-[var(--color-accent)] px-5 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
+          >
+            Commencer
+          </Link>
+          <Link
+            href="/tableau-de-bord"
+            className="rounded-md border border-[var(--color-border)] px-5 py-3 text-sm font-medium transition-colors hover:bg-[var(--color-surface)]"
+          >
+            Mes vidéos
+          </Link>
+        </div>
       </header>
 
       <section className="grid gap-px overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-border)] sm:grid-cols-2">

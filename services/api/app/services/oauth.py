@@ -49,14 +49,14 @@ PROVIDERS: dict[AuthProvider, ProviderConfig] = {
         client_id=settings.google_client_id,
         client_secret=settings.google_client_secret,
         authorize_url="https://accounts.google.com/o/oauth2/v2/auth",
-        token_url="https://oauth2.googleapis.com/token",
+        token_url="https://oauth2.googleapis.com/token",  # noqa: S106 (URL, pas un secret)
         scope="openid email profile",
     ),
     AuthProvider.GITHUB: ProviderConfig(
         client_id=settings.github_client_id,
         client_secret=settings.github_client_secret,
         authorize_url="https://github.com/login/oauth/authorize",
-        token_url="https://github.com/login/oauth/access_token",
+        token_url="https://github.com/login/oauth/access_token",  # noqa: S106 (URL)
         scope="read:user user:email",
     ),
 }

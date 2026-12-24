@@ -12,7 +12,7 @@ Chaque étape se termine par quelque chose d'exécutable et de démontrable. Auc
 
 **Livrable** : `docker compose up` démarre la pile ; l'API répond.
 
-## Étape 1 — Socle de données et authentification
+## Étape 1 — Socle de données et authentification *(fait)*
 
 - Modèles SQLAlchemy et migrations Alembic
 - OAuth Google et GitHub, session par cookie httpOnly
@@ -20,6 +20,9 @@ Chaque étape se termine par quelque chose d'exécutable et de démontrable. Auc
 - Frontend : accueil, connexion, tableau de bord vide
 
 **Livrable** : se connecter, créer un projet, le retrouver après reconnexion.
+
+Vérifié contre PostgreSQL 16 : 14 tests automatisés, dont le cloisonnement
+par propriétaire, et un parcours navigateur complet sur les trois écrans.
 
 ## Étape 2 — Corpus de sources
 
