@@ -123,6 +123,8 @@ export const projects = {
   list: (status?: ProjectStatus) =>
     apiFetch<ProjectPage>(`/projects${status ? `?statut=${status}` : ""}`),
   get: (id: string) => apiFetch<Project>(`/projects/${id}`),
+  validate: (id: string) =>
+    apiFetch<Project>(`/projects/${id}/validation`, { method: "POST" }),
   create: (payload: NewProject) =>
     apiFetch<Project>("/projects", { method: "POST", body: JSON.stringify(payload) }),
   update: (id: string, payload: Partial<NewProject & { status: ProjectStatus }>) =>
@@ -232,8 +234,8 @@ export interface Job {
 
 export const job = {
   get: (projectId: string) => apiFetch<Job>(`/projects/${projectId}/job`),
-  start: (projectId: string) =>
-    apiFetch<Job>(`/projects/${projectId}/job`, { method: "POST" }),
+  start: (projectId: string, autonome = false) =>
+    apiFetch<Job>(`/projects/${projectId}/job?autonome=${autonome}`, { method: "POST" }),
   retry: (projectId: string) =>
     apiFetch<Job>(`/projects/${projectId}/job/retry`, { method: "POST" }),
 
@@ -279,4 +281,40 @@ export const assets = {
   /** URL directe du fichier ; le serveur vérifie le propriétaire. */
   fileUrl: (projectId: string, assetId: string) =>
     `${API_URL}/projects/${projectId}/media/${assetId}/fichier`,
+};
+
+export type PublicationStatus = "en_attente" | "envoyee" | "publiee" | "echec";
+
+export interface PublicationAttempt {
+  number: number;
+  succeeded: boolean;
+  http_status: number | null;
+  message: string | null;
+  at: string;
+}
+
+export interface Publication {
+  id: string;
+  platform: string;
+  status: PublicationStatus;
+  external_id: string | null;
+  external_url: string | null;
+  caption: string;
+  attempts: number;
+  last_error: string | null;
+  published_at: string | null;
+  tries: PublicationAttempt[];
+}
+
+export interface Readiness {
+  autonomous_ready: boolean;
+  reasons: string[];
+}
+
+export const publication = {
+  get: (projectId: string) => apiFetch<Publication>(`/projects/${projectId}/publication`),
+  readiness: (projectId: string) =>
+    apiFetch<Readiness>(`/projects/${projectId}/publication/pret`),
+  send: (projectId: string) =>
+    apiFetch<Publication>(`/projects/${projectId}/publication`, { method: "POST" }),
 };

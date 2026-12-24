@@ -7,8 +7,9 @@ l'interface. Le flux evite au navigateur d'interroger le serveur en boucle.
 import asyncio
 import uuid
 from collections.abc import AsyncIterator
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
 
 from app.api.deps import CurrentUser, SessionDep
@@ -16,7 +17,7 @@ from app.core.database import SessionFactory
 from app.models.enums import JobStatus
 from app.models.project import Project
 from app.schemas.job import JobPublic
-from app.services import pipeline
+from app.services import autonomy, pipeline
 from app.services import projects as projects_service
 from app.services.queue import QueueUnavailable, enqueue_job
 
@@ -38,18 +39,43 @@ async def _owned(session: SessionDep, project_id: uuid.UUID, user: CurrentUser) 
 
 
 @router.post("", response_model=JobPublic, status_code=status.HTTP_202_ACCEPTED)
-async def start(project_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> JobPublic:
-    """Met un travail en file. Repond tout de suite : le rendu se fait a part."""
+async def start(
+    project_id: uuid.UUID,
+    user: CurrentUser,
+    session: SessionDep,
+    autonome: Annotated[bool, Query(description="Aller jusqu'a la publication")] = False,
+) -> JobPublic:
+    """Met un travail en file. Repond tout de suite : le rendu se fait a part.
+
+    En mode autonome la chaine ira jusqu'a la publication, sous reserve du
+    seuil de confiance evalue apres l'ecriture du script.
+    """
     project = await _owned(session, project_id, user)
 
     running = await pipeline.latest_job(session, project_id=project.id)
     if running is not None and not running.is_finished:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Une production est deja en cours pour ce projet.",
+            detail="Une production est déjà en cours pour ce projet.",
         )
 
-    job = await pipeline.create_job(session, project=project)
+    # Le credit est decompte avant le depart : le rendu coute, qu'il aboutisse
+    # ou non. Une reprise ne le decompte pas une seconde fois.
+    try:
+        autonomy.consume_quota(user)
+    except autonomy.QuotaExhausted as error:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(error)
+        ) from error
+
+    if autonome:
+        # Demander la production autonome, c'est accepter que la video parte
+        # sans relecture. Le seuil de confiance reste, lui, applique.
+        project.requires_human_review = False
+
+    job = await pipeline.create_job(
+        session, project=project, with_publication=autonome
+    )
     await session.commit()
 
     try:

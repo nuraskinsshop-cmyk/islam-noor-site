@@ -60,18 +60,32 @@ def stage(which: JobStage) -> Callable[[StageHandler], StageHandler]:
     return register
 
 
-def planned_stages() -> list[JobStage]:
-    """Etapes qu'un travail executera, dans l'ordre de la chaine."""
-    return [item for item in JobStage.ordered() if item in STAGE_HANDLERS]
+def planned_stages(*, with_publication: bool = False) -> list[JobStage]:
+    """Etapes qu'un travail executera, dans l'ordre de la chaine.
+
+    La publication n'en fait pas partie par defaut : envoyer sur un reseau
+    social est un acte explicite, demande par le mode autonome ou par
+    l'utilisateur, jamais un effet de bord d'un rendu.
+    """
+    return [
+        item
+        for item in JobStage.ordered()
+        if item in STAGE_HANDLERS
+        and (with_publication or item is not JobStage.PUBLICATION)
+    ]
 
 
-async def create_job(session: AsyncSession, *, project: Project) -> RenderJob:
+async def create_job(
+    session: AsyncSession, *, project: Project, with_publication: bool = False
+) -> RenderJob:
     """Cree un travail et ses etapes, toutes en attente."""
     job = RenderJob(project_id=project.id, status=JobStatus.EN_ATTENTE)
     session.add(job)
     await session.flush()
 
-    for position, which in enumerate(planned_stages(), start=1):
+    for position, which in enumerate(
+        planned_stages(with_publication=with_publication), start=1
+    ):
         session.add(JobStep(job_id=job.id, stage=which, position=position))
 
     project.status = ProjectStatus.EN_PRODUCTION
@@ -177,7 +191,16 @@ async def _fail(
     job.status = JobStatus.ECHEC
     job.error = message
     job.finished_at = datetime.now(UTC)
-    project.status = ProjectStatus.ECHEC
+
+    # Un envoi rate ne gache pas la video : elle est rendue et consultable.
+    # Marquer le projet « echec » ferait croire le contraire, alors qu'il ne
+    # manque qu'une publication que l'utilisateur peut relancer a la main.
+    if step.stage is JobStage.PUBLICATION:
+        project.status = (
+            ProjectStatus.A_VALIDER if project.requires_human_review else ProjectStatus.PRET
+        )
+    else:
+        project.status = ProjectStatus.ECHEC
     await session.commit()
 
 

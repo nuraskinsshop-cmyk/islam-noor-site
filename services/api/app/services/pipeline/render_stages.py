@@ -35,7 +35,7 @@ async def choisir_les_visuels(context: StageContext) -> dict[str, Any]:
         try:
             check_visual_intent(scene.visual_intent)
         except VisualRejected as error:
-            raise StageFailed(f"Scene {scene.position} : {error}") from error
+            raise StageFailed(f"Scène {scene.position} : {error}") from error
 
     backgrounds = {
         scene.position: background_for(scene.role, scene.position) for scene in script.scenes
@@ -43,7 +43,7 @@ async def choisir_les_visuels(context: StageContext) -> dict[str, Any]:
     return {
         "backgrounds": backgrounds,
         "checked": len(script.scenes),
-        "detail": f"{len(script.scenes)} fonds generes, aucune figuration.",
+        "detail": f"{len(script.scenes)} fonds générés, aucune figuration.",
     }
 
 
@@ -71,7 +71,7 @@ async def construire_la_timeline(context: StageContext) -> dict[str, Any]:
     for scene in script.scenes:
         timing = timings.get(scene.position) or timings.get(str(scene.position))
         if timing is None:
-            raise StageFailed(f"La scene {scene.position} n'a pas de piste audio.")
+            raise StageFailed(f"La scène {scene.position} n'a pas de piste audio.")
 
         start = float(timing["start"])
         duration = float(timing["duration"])
@@ -127,7 +127,7 @@ async def construire_la_timeline(context: StageContext) -> dict[str, Any]:
         "ass_path": media.relative_path(ass_path),
         "scenes": len(scenes),
         "cues": len(cues),
-        "detail": f"Timeline de {len(scenes)} scenes, {len(cues)} sous-titres incrustes.",
+        "detail": f"Timeline de {len(scenes)} scènes, {len(cues)} sous-titres incrustés.",
     }
 
 
@@ -166,7 +166,7 @@ async def rendre_la_video(context: StageContext) -> dict[str, Any]:
         await render.thumbnail(final, cover, at=min(1.0, duration / 2))
         measured = await render.inspect(final)
     except media.MediaError as error:
-        raise StageFailed(f"Le rendu a echoue : {error}") from error
+        raise StageFailed(f"Le rendu a échoué : {error}") from error
     finally:
         for part in work.glob("fond-*.mp4"):
             part.unlink(missing_ok=True)
@@ -210,7 +210,7 @@ async def rendre_la_video(context: StageContext) -> dict[str, Any]:
         "video_path": media.relative_path(final),
         "thumbnail_path": media.relative_path(cover),
         "detail": (
-            f"Video {measured['width']}x{measured['height']}, "
+            f"Vidéo {measured['width']}x{measured['height']}, "
             f"{measured['duration']:.1f} s, {measured['bytes'] // 1024} Ko."
         ),
     }

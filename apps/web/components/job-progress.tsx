@@ -77,7 +77,7 @@ export function JobProgress({ job, onRetry }: { job: Job; onRetry?: () => void }
       {job.error ? (
         <pre
           role="alert"
-          className="whitespace-pre-wrap rounded-md border border-[var(--color-state-failed)] bg-[var(--color-surface)] p-4 text-xs text-[var(--color-state-failed)]"
+          className="whitespace-pre-wrap rounded-md border border-[var(--color-state-failed)] bg-[var(--color-surface)] p-4 text-sm text-[var(--color-state-failed)]"
         >
           {job.error}
         </pre>

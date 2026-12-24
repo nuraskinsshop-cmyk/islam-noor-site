@@ -95,3 +95,29 @@ async def delete_project(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Projet introuvable.")
     await projects_service.delete_project(session, project)
     await session.commit()
+
+
+@router.post("/{project_id}/validation", response_model=ProjectPublic)
+async def validate(
+    project_id: uuid.UUID, user: CurrentUser, session: SessionDep
+) -> ProjectPublic:
+    """Donne la relecture humaine qu'un projet attend.
+
+    Sans ce geste, un projet marque « a valider » resterait bloque la : c'est
+    le seul endroit ou un humain leve la retenue.
+    """
+    project = await projects_service.get_project(
+        session, project_id=project_id, owner_id=user.id
+    )
+    if project is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Projet introuvable.")
+    if project.status is not ProjectStatus.A_VALIDER:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Seul un projet en attente de validation peut être validé.",
+        )
+
+    project.status = ProjectStatus.PRET
+    await session.commit()
+    await session.refresh(project)
+    return ProjectPublic.model_validate(project)

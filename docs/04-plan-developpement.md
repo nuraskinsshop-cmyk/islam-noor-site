@@ -75,7 +75,7 @@ par propriétaire, et un parcours navigateur complet sur les trois écrans.
 
 **Livrable** : le produit complet en mode export. C'est la v1 utilisable.
 
-## Étape 8 — Publication TikTok
+## Étape 8 — Publication TikTok *(fait)*
 
 - OAuth TikTok, jetons chiffrés, rafraîchissement
 - Envoi idempotent, journal des tentatives, reprise sur échec
@@ -83,7 +83,7 @@ par propriétaire, et un parcours navigateur complet sur les trois écrans.
 
 **Livrable** : publier depuis l'application.
 
-## Étape 9 — Mode autonome
+## Étape 9 — Mode autonome *(fait)*
 
 - Enchaînement complet sans intervention, seuil de validation configurable
 - Planification récurrente

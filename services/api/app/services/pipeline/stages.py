@@ -23,7 +23,7 @@ async def ecrire_le_script(context: StageContext) -> dict[str, Any]:
             "scenes": len(existing.scenes),
             "generator": existing.generator,
             "reused": True,
-            "detail": f"Script existant repris ({len(existing.scenes)} scenes).",
+            "detail": f"Script existant repris ({len(existing.scenes)} scènes).",
         }
 
     try:
@@ -31,14 +31,14 @@ async def ecrire_le_script(context: StageContext) -> dict[str, Any]:
     except ScriptBuildError as error:
         raise StageFailed(str(error)) from error
     except PlannerUnavailable as error:
-        raise StageFailed(f"Le moteur de redaction est indisponible : {error}") from error
+        raise StageFailed(f"Le moteur de rédaction est indisponible : {error}") from error
 
     return {
         "script_id": str(script.id),
         "scenes": len(script.scenes),
         "generator": script.generator,
         "reused": False,
-        "detail": f"{len(script.scenes)} scenes ecrites par le moteur « {script.generator} ».",
+        "detail": f"{len(script.scenes)} scènes écrites par le moteur « {script.generator} ».",
     }
 
 
@@ -65,7 +65,7 @@ async def rattacher_les_sources(context: StageContext) -> dict[str, Any]:
     return {
         "references": references,
         "count": len(references),
-        "detail": f"{len(references)} source(s) verifiee(s) : {', '.join(references)}.",
+        "detail": f"{len(references)} source(s) vérifiée(s) : {', '.join(references)}.",
     }
 
 

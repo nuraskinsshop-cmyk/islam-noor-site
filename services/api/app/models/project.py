@@ -12,6 +12,7 @@ from app.models.mixins import TimestampMixin, UUIDMixin
 if TYPE_CHECKING:
     from app.models.job import RenderJob
     from app.models.media import MediaAsset
+    from app.models.publication import Publication
     from app.models.script import Script
     from app.models.user import User
 
@@ -54,6 +55,9 @@ class Project(UUIDMixin, TimestampMixin, Base):
         back_populates="project", cascade="all, delete-orphan", order_by="RenderJob.created_at"
     )
     media: Mapped[list["MediaAsset"]] = relationship(
+        back_populates="project", cascade="all, delete-orphan"
+    )
+    publications: Mapped[list["Publication"]] = relationship(
         back_populates="project", cascade="all, delete-orphan"
     )
     script: Mapped["Script | None"] = relationship(

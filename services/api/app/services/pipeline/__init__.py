@@ -5,6 +5,7 @@ d'etapes s'enregistrent par decorateur, il faut donc les importer ici.
 """
 
 from app.services.pipeline import (  # noqa: F401 - enregistre les etapes
+    publish_stage,
     render_stages,
     stages,
     voice_stages,

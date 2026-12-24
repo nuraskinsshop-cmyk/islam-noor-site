@@ -21,6 +21,7 @@ from app.models.enums import (
 from app.models.job import JobStep, RenderJob
 from app.models.media import MediaAsset
 from app.models.project import Project
+from app.models.publication import Publication, PublicationAttempt
 from app.models.script import Scene, Script
 from app.models.social_account import SocialAccount
 from app.models.source import SceneSource, Source
@@ -35,6 +36,8 @@ __all__ = [
     "JobStep",
     "MediaAsset",
     "Project",
+    "Publication",
+    "PublicationAttempt",
     "RenderJob",
     "ProjectStatus",
     "PublicationStatus",

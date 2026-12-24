@@ -134,7 +134,7 @@ async def aligner_les_sous_titres(context: StageContext) -> dict[str, Any]:
     for scene in script.scenes:
         timing = timings.get(scene.position)
         if timing is None:
-            raise StageFailed(f"La scene {scene.position} n'a pas de piste audio.")
+            raise StageFailed(f"La scène {scene.position} n'a pas de piste audio.")
         cues += cues_for_scene(
             scene.narration,
             start=float(timing["start"]),
@@ -174,5 +174,5 @@ async def aligner_les_sous_titres(context: StageContext) -> dict[str, Any]:
         "cues": len(cues),
         "paths": written,
         "end": cues[-1].end,
-        "detail": f"{len(cues)} sous-titres cales sur {cues[-1].end:.1f} s.",
+        "detail": f"{len(cues)} sous-titres calés sur {cues[-1].end:.1f} s.",
     }

@@ -9,10 +9,13 @@ import {
   assets as assetsApi,
   job as jobApi,
   projects,
+  publication as publicationApi,
   script as scriptApi,
   type Job,
   type MediaAsset,
   type Project,
+  type Publication,
+  type Readiness,
   type Script,
 } from "@/lib/api";
 import { JobProgress } from "@/components/job-progress";
@@ -39,6 +42,9 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
   const [draft, setDraft] = useState<Script | null>(null);
   const [run, setRun] = useState<Job | null>(null);
   const [files, setFiles] = useState<MediaAsset[]>([]);
+  const [sent, setSent] = useState<Publication | null>(null);
+  const [readiness, setReadiness] = useState<Readiness | null>(null);
+  const [publishing, setPublishing] = useState(false);
   const [starting, setStarting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
@@ -61,6 +67,17 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
       } catch (caught) {
         if (!(caught instanceof ApiError && caught.status === 404)) throw caught;
         setRun(null);
+      }
+      try {
+        setSent(await publicationApi.get(id));
+      } catch (caught) {
+        if (!(caught instanceof ApiError && caught.status === 404)) throw caught;
+        setSent(null);
+      }
+      try {
+        setReadiness(await publicationApi.readiness(id));
+      } catch {
+        setReadiness(null);
       }
       setError(null);
     } catch (caught) {
@@ -85,11 +102,34 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
     return jobApi.watch(id, setRun, () => void load());
   }, [id, run, load]);
 
-  async function handleProduce(retry: boolean) {
+  async function handleValidate() {
+    setError(null);
+    try {
+      setProject(await projects.validate(id));
+      setReadiness(await publicationApi.readiness(id));
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Validation impossible.");
+    }
+  }
+
+  async function handlePublish() {
+    setPublishing(true);
+    setError(null);
+    try {
+      setSent(await publicationApi.send(id));
+      setProject(await projects.get(id));
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Publication impossible.");
+    } finally {
+      setPublishing(false);
+    }
+  }
+
+  async function handleProduce(retry: boolean, autonome = false) {
     setStarting(true);
     setError(null);
     try {
-      setRun(retry ? await jobApi.retry(id) : await jobApi.start(id));
+      setRun(retry ? await jobApi.retry(id) : await jobApi.start(id, autonome));
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Lancement impossible.");
     } finally {
@@ -161,14 +201,29 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
             Lancez la chaîne : écriture, rattachement des sources, contrôle de
             conformité. Chaque étape est reprise là où elle s&apos;arrête.
           </p>
-          <button
-            type="button"
-            onClick={() => void handleProduce(false)}
-            disabled={starting}
-            className="self-start rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-[var(--color-accent-contrast)] disabled:opacity-50"
-          >
-            {starting ? "Lancement…" : "Lancer la production"}
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => void handleProduce(false)}
+              disabled={starting}
+              className="rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-[var(--color-accent-contrast)] disabled:opacity-50"
+            >
+              {starting ? "Lancement…" : "Lancer la production"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleProduce(false, true)}
+              disabled={starting}
+              className="rounded-md border border-[var(--color-border)] px-4 py-2 text-sm transition-colors hover:bg-[var(--color-ground)] disabled:opacity-50"
+            >
+              Production autonome
+            </button>
+          </div>
+          <p className="text-xs text-[var(--color-muted)]">
+            En mode autonome la vidéo est publiée sans relecture, mais
+            seulement si le script est conforme, sans avertissement, et si
+            chaque citation s&apos;appuie sur une source de degré élevé.
+          </p>
         </section>
       )}
 
@@ -221,6 +276,88 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
               </div>
             );
           })()}
+        </section>
+      ) : null}
+
+      {files.some((f) => f.kind === "video") ? (
+        <section className="flex flex-col gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+          <h2 className="text-lg font-medium">Publication</h2>
+          {project.status === "a_valider" ? (
+            <div className="flex flex-col gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-ground)] p-4">
+              <p className="text-sm">
+                Cette vidéo attend votre relecture. Regardez-la, puis validez-la
+                pour pouvoir la publier.
+              </p>
+              <button
+                type="button"
+                onClick={() => void handleValidate()}
+                className="self-start rounded-md border border-[var(--color-border)] px-4 py-2 text-sm transition-colors hover:bg-[var(--color-surface)]"
+              >
+                J&apos;ai relu, je valide
+              </button>
+            </div>
+          ) : null}
+          {sent && sent.status !== "en_attente" ? (
+            <>
+              <p className="text-sm">
+                {sent.status === "envoyee" || sent.status === "publiee"
+                  ? `Envoyée sur ${sent.platform}.`
+                  : sent.status === "echec"
+                    ? "Envoi refusé."
+                    : "En attente d'envoi."}
+                {sent.external_id ? (
+                  <span className="text-[var(--color-muted)]">
+                    {" "}
+                    Identifiant {sent.external_id}.
+                  </span>
+                ) : null}
+              </p>
+              {sent.last_error ? (
+                <p role="alert" className="text-xs text-[var(--color-state-failed)]">
+                  {sent.last_error}
+                </p>
+              ) : null}
+              <ol className="flex flex-col gap-1 text-xs text-[var(--color-muted)]">
+                {sent.tries.map((t) => (
+                  <li key={t.number}>
+                    Tentative <span className="tabular-nums">{t.number}</span> ·{" "}
+                    {t.succeeded ? "acceptée" : "échouée"}
+                    {t.http_status ? ` (${t.http_status})` : ""} — {t.message}
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : (
+            <>
+              {sent?.last_error ? (
+                <p role="alert" className="text-sm text-[var(--color-state-failed)]">
+                  {sent.last_error}
+                </p>
+              ) : null}
+              {readiness ? (
+                <p className="text-xs text-[var(--color-muted)]">
+                  {readiness.autonomous_ready
+                    ? "Cette vidéo remplit le seuil d'une publication sans relecture."
+                    : `Relecture requise : ${readiness.reasons.join(" ")}`}
+                </p>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => void handlePublish()}
+                disabled={publishing}
+                className="self-start rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-[var(--color-accent-contrast)] disabled:opacity-50"
+              >
+                {publishing
+                  ? "Envoi…"
+                  : sent && sent.attempts > 0
+                    ? "Réessayer l'envoi"
+                    : "Publier sur TikTok"}
+              </button>
+              <p className="text-xs text-[var(--color-muted)]">
+                Rejouer cet envoi ne publiera jamais la vidéo deux fois.
+              </p>
+            </>
+          )}
         </section>
       ) : null}
 

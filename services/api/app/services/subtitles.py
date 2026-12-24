@@ -1,4 +1,4 @@
-"""Sous-titres cales sur la voix.
+"""Sous-titres calés sur la voix.
 
 Le calage est exact au niveau de la scene : chaque piste est mesuree avec
 ffprobe, donc une scene commence et finit a la milliseconde pres. A

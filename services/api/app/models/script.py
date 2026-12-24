@@ -36,6 +36,7 @@ class Script(UUIDMixin, TimestampMixin, Base):
         back_populates="script",
         cascade="all, delete-orphan",
         order_by="Scene.position",
+        lazy="selectin",
     )
 
     @property
@@ -66,8 +67,10 @@ class Scene(UUIDMixin, TimestampMixin, Base):
     duration_seconds: Mapped[float] = mapped_column(Float, default=5.0, nullable=False)
 
     script: Mapped["Script"] = relationship(back_populates="scenes")
+    # Chargement anticipe : une scene est toujours lue avec ses sources, et un
+    # chargement paresseux echouerait hors contexte asyncio.
     sources: Mapped[list["Source"]] = relationship(
-        secondary="scene_sources", back_populates="scenes", viewonly=True
+        secondary="scene_sources", back_populates="scenes", viewonly=True, lazy="selectin"
     )
 
     @property
