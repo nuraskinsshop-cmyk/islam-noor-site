@@ -122,6 +122,7 @@ export const auth = {
 export const projects = {
   list: (status?: ProjectStatus) =>
     apiFetch<ProjectPage>(`/projects${status ? `?statut=${status}` : ""}`),
+  get: (id: string) => apiFetch<Project>(`/projects/${id}`),
   create: (payload: NewProject) =>
     apiFetch<Project>("/projects", { method: "POST", body: JSON.stringify(payload) }),
   update: (id: string, payload: Partial<NewProject & { status: ProjectStatus }>) =>
@@ -163,4 +164,38 @@ export const sources = {
     return apiFetch<SourcePage>(`/sources?${search}`);
   },
   themes: () => apiFetch<{ themes: string[] }>("/sources/themes"),
+};
+
+export type SceneRole =
+  | "accroche"
+  | "contexte"
+  | "citation"
+  | "explication"
+  | "conclusion";
+
+export interface Scene {
+  id: string;
+  position: number;
+  role: SceneRole;
+  narration: string;
+  on_screen_text: string | null;
+  visual_intent: string;
+  duration_seconds: number;
+  sources: Source[];
+}
+
+export interface Script {
+  id: string;
+  generator: string;
+  language: string;
+  is_compliant: boolean;
+  compliance_notes: string | null;
+  estimated_duration: number;
+  scenes: Scene[];
+}
+
+export const script = {
+  get: (projectId: string) => apiFetch<Script>(`/projects/${projectId}/script`),
+  generate: (projectId: string) =>
+    apiFetch<Script>(`/projects/${projectId}/script`, { method: "POST" }),
 };

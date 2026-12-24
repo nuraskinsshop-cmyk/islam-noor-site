@@ -167,7 +167,12 @@ export default function TableauDeBordPage() {
               className="flex flex-wrap items-center justify-between gap-4 bg-[var(--color-surface)] px-5 py-4"
             >
               <div className="flex min-w-0 flex-col gap-1">
-                <span className="truncate font-medium">{project.title}</span>
+                <a
+                  href={`/projet/${project.id}`}
+                  className="truncate font-medium hover:text-[var(--color-accent)] hover:underline"
+                >
+                  {project.title}
+                </a>
                 <span className="flex items-center gap-3 text-xs text-[var(--color-muted)]">
                   <StatusPill status={project.status} />
                   <span className="tabular-nums">{project.video_format}</span>

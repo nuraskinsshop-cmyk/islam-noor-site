@@ -12,17 +12,6 @@ from app.services import projects as projects_service
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
-TITLE_FALLBACK_LENGTH = 70
-
-
-def _derive_title(idea: str) -> str:
-    """Titre par defaut : la premiere phrase de l'idee, tronquee proprement."""
-    first_sentence = idea.strip().split(".")[0].strip() or idea.strip()
-    if len(first_sentence) <= TITLE_FALLBACK_LENGTH:
-        return first_sentence
-    return first_sentence[: TITLE_FALLBACK_LENGTH - 1].rstrip() + "…"
-
-
 @router.get("", response_model=ProjectPage)
 async def list_projects(
     user: CurrentUser,
@@ -50,7 +39,7 @@ async def create_project(
         session,
         owner_id=user.id,
         idea=payload.idea,
-        title=payload.title or _derive_title(payload.idea),
+        title=payload.title,
         video_format=payload.video_format,
         target_duration_seconds=payload.target_duration_seconds,
         language=payload.language,

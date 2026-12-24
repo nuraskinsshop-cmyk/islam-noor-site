@@ -15,7 +15,7 @@
   --color-state-failed: #a8342b;
 
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
-  --font-arabic: "Noto Naskh Arabic", "Amiri", serif;
+  --font-arabic: var(--font-arabic-loaded), "Noto Naskh Arabic", serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -79,6 +79,10 @@ body {
   font-family: var(--font-arabic);
   font-size: 1.25em;
   line-height: 2;
+  /* Sans cela, le navigateur etire les mots sur toute la largeur et le
+     texte arabe devient difficile a lire. */
+  text-align: right;
+  text-wrap: pretty;
 }
 
 @media (prefers-reduced-motion: reduce) {

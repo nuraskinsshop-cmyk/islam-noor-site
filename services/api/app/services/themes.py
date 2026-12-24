@@ -5,6 +5,7 @@ il associe des mots-cles francais a un theme, de maniere transparente et
 verifiable. Il ne modifie jamais le texte d'une source.
 """
 
+import re
 from typing import Final
 
 # theme -> mots declencheurs (compares sur la traduction francaise, sans accents)
@@ -52,3 +53,27 @@ def detect_themes(french_text: str) -> list[str]:
 
 def known_themes() -> list[str]:
     return sorted(THEME_LEXICON)
+
+
+# Mots par lesquels on formule une consigne, pas un sujet. Les laisser dans une
+# recherche plein texte fait remonter tous les versets contenant « explique ».
+INSTRUCTION_WORDS: Final[frozenset[str]] = frozenset(
+    {
+        "explique", "expliquer", "explication", "raconte", "raconter", "montre",
+        "montrer", "parle", "parler", "fais", "faire", "donne", "donner",
+        "rappel", "rappelle", "rappeler", "video", "videos", "court", "courte",
+        "sujet", "propos", "thème", "theme", "pourquoi", "comment", "quoi",
+        "sur", "dans", "avec", "pour", "une", "un", "des", "les", "la", "le",
+        "de", "du", "et", "en", "au", "aux", "ce", "cette", "mon", "ma",
+    }
+)
+
+
+def search_terms(idea: str) -> str:
+    """Garde du texte d'une idee ce qui designe un sujet.
+
+    « Explique la patience dans l'epreuve » devient « patience epreuve ».
+    """
+    words = re.findall(r"[^\W\d_]+", normalise(idea), flags=re.UNICODE)
+    kept = [word for word in words if len(word) > 2 and word not in INSTRUCTION_WORDS]
+    return " ".join(kept)

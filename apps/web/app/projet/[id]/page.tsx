@@ -1,0 +1,200 @@
+"use client";
+
+import { use, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+import { ApiError, projects, script as scriptApi, type Project, type Script } from "@/lib/api";
+import { StatusPill } from "@/components/status-pill";
+
+const ROLE_LABELS: Record<string, string> = {
+  accroche: "Accroche",
+  contexte: "Contexte",
+  citation: "Citation",
+  explication: "Explication",
+  conclusion: "Conclusion",
+};
+
+function formatSeconds(value: number): string {
+  const minutes = Math.floor(value / 60);
+  const seconds = Math.round(value % 60);
+  return minutes > 0 ? `${minutes} min ${seconds}s` : `${seconds}s`;
+}
+
+export default function StudioPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const router = useRouter();
+  const [project, setProject] = useState<Project | null>(null);
+  const [draft, setDraft] = useState<Script | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const found = await projects.get(id);
+      setProject(found);
+      try {
+        setDraft(await scriptApi.get(id));
+      } catch (caught) {
+        // 404 attendu tant que le script n'existe pas : ce n'est pas une erreur.
+        if (!(caught instanceof ApiError && caught.status === 404)) throw caught;
+        setDraft(null);
+      }
+      setError(null);
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.isUnauthenticated) {
+        router.replace("/connexion");
+        return;
+      }
+      setError(caught instanceof ApiError ? caught.message : "Chargement impossible.");
+    } finally {
+      setLoading(false);
+    }
+  }, [id, router]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function handleGenerate() {
+    setGenerating(true);
+    setError(null);
+    try {
+      setDraft(await scriptApi.generate(id));
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Génération impossible.");
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  if (loading) {
+    return <main className="mx-auto max-w-4xl px-6 py-12 text-sm text-[var(--color-muted)]">Chargement…</main>;
+  }
+
+  if (!project) {
+    return (
+      <main className="mx-auto max-w-4xl px-6 py-12">
+        <p role="alert" className="text-sm text-[var(--color-state-failed)]">
+          {error ?? "Projet introuvable."}
+        </p>
+        <Link href="/tableau-de-bord" className="text-sm underline">
+          Retour au tableau de bord
+        </Link>
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-12">
+      <nav className="text-sm">
+        <Link href="/tableau-de-bord" className="text-[var(--color-muted)] hover:underline">
+          ← Tableau de bord
+        </Link>
+      </nav>
+
+      <header className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold">{project.title}</h1>
+          <StatusPill status={project.status} />
+        </div>
+        <p className="text-sm text-[var(--color-muted)]">{project.idea}</p>
+        <p className="text-xs text-[var(--color-muted)]">
+          <span className="tabular-nums">{project.target_duration_seconds}s</span> visées · format{" "}
+          {project.video_format}
+        </p>
+      </header>
+
+      {error ? (
+        <p role="alert" className="text-sm text-[var(--color-state-failed)]">
+          {error}
+        </p>
+      ) : null}
+
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-medium">Script</h2>
+          <button
+            type="button"
+            onClick={handleGenerate}
+            disabled={generating}
+            className="rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-[var(--color-accent-contrast)] disabled:opacity-50"
+          >
+            {generating ? "Génération…" : draft ? "Régénérer" : "Générer le script"}
+          </button>
+        </div>
+
+        {draft ? (
+          <>
+            <div className="flex flex-wrap items-center gap-4 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-xs">
+              <span
+                className={
+                  draft.is_compliant
+                    ? "font-medium text-[var(--color-state-done)]"
+                    : "font-medium text-[var(--color-state-failed)]"
+                }
+              >
+                {draft.is_compliant ? "✓ Conforme" : "✕ Non conforme"}
+              </span>
+              <span className="tabular-nums text-[var(--color-muted)]">
+                {formatSeconds(draft.estimated_duration)} estimées
+              </span>
+              <span className="text-[var(--color-muted)]">
+                {draft.scenes.length} scènes · moteur « {draft.generator} »
+              </span>
+            </div>
+
+            {!draft.is_compliant && draft.compliance_notes ? (
+              <pre
+                role="alert"
+                className="whitespace-pre-wrap rounded-md border border-[var(--color-state-failed)] bg-[var(--color-surface)] p-4 text-xs text-[var(--color-state-failed)]"
+              >
+                {draft.compliance_notes}
+              </pre>
+            ) : null}
+
+            <ol className="flex flex-col gap-3">
+              {draft.scenes.map((scene) => (
+                <li
+                  key={scene.id}
+                  className="flex flex-col gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                    <span className="font-medium uppercase tracking-wide text-[var(--color-accent)]">
+                      {scene.position}. {ROLE_LABELS[scene.role] ?? scene.role}
+                    </span>
+                    <span className="tabular-nums text-[var(--color-muted)]">
+                      {scene.duration_seconds.toFixed(1)}s
+                    </span>
+                  </div>
+
+                  {scene.on_screen_text ? (
+                    <p dir="rtl" lang="ar" className="arabic text-right">
+                      {scene.on_screen_text}
+                    </p>
+                  ) : null}
+
+                  <p className="text-sm leading-relaxed">{scene.narration}</p>
+
+                  {scene.sources.length > 0 ? (
+                    <p className="text-xs text-[var(--color-accent)]">
+                      Source vérifiée : {scene.sources.map((s) => s.label).join(", ")}
+                    </p>
+                  ) : null}
+
+                  <p className="text-xs text-[var(--color-muted)]">{scene.visual_intent}</p>
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : (
+          <p className="rounded-md border border-dashed border-[var(--color-border)] px-6 py-10 text-center text-sm text-[var(--color-muted)]">
+            Pas encore de script. Chaque citation sera tirée du corpus vérifié,
+            jamais rédigée par le modèle.
+          </p>
+        )}
+      </section>
+    </main>
+  );
+}

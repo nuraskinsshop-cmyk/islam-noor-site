@@ -6,6 +6,7 @@ Demarrez la base avec `docker compose -f infra/docker-compose.yml up db`.
 """
 
 import os
+import uuid
 from collections.abc import AsyncIterator
 
 import pytest
@@ -25,7 +26,9 @@ from app.core.database import Base, SessionFactory, engine  # noqa: E402
 from app.core.security import SESSION_COOKIE_NAME, create_session_token  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.enums import AuthProvider  # noqa: E402
+from app.models.project import Project  # noqa: E402
 from app.models.user import User  # noqa: E402
+from app.services.projects import create_project  # noqa: E402
 from app.services.users import resolve_or_create_user  # noqa: E402
 
 API = "/api/v1"
@@ -76,6 +79,26 @@ async def make_user(session: AsyncSession, *, email: str, account_id: str) -> Us
     )
     await session.commit()
     return user
+
+
+async def make_project(
+    session: AsyncSession,
+    *,
+    owner_id: uuid.UUID,
+    idea: str,
+    language: str = "fr",
+    duration: int = 45,
+) -> Project:
+    project = await create_project(
+        session,
+        owner_id=owner_id,
+        title=None,
+        idea=idea,
+        language=language,
+        target_duration_seconds=duration,
+    )
+    await session.commit()
+    return project
 
 
 def cookies_for(user: User) -> dict[str, str]:

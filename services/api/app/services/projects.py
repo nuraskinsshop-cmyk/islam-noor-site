@@ -48,9 +48,24 @@ async def get_project(
     return result.scalar_one_or_none()
 
 
+TITLE_FALLBACK_LENGTH = 70
+
+
+def derive_title(idea: str) -> str:
+    """Titre par defaut : la premiere phrase de l'idee, tronquee proprement."""
+    first_sentence = idea.strip().split(".")[0].strip() or idea.strip()
+    if len(first_sentence) <= TITLE_FALLBACK_LENGTH:
+        return first_sentence
+    return first_sentence[: TITLE_FALLBACK_LENGTH - 1].rstrip() + "\u2026"
+
+
 async def create_project(
     session: AsyncSession, *, owner_id: uuid.UUID, **fields: object
 ) -> Project:
+    """Cree un projet. Le titre se deduit de l'idee s'il n'est pas fourni."""
+    if not fields.get("title"):
+        idea = fields.get("idea")
+        fields["title"] = derive_title(str(idea)) if idea else "Sans titre"
     project = Project(owner_id=owner_id, **fields)
     session.add(project)
     await session.flush()
