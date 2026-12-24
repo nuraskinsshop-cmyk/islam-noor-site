@@ -59,7 +59,7 @@ par propriétaire, et un parcours navigateur complet sur les trois écrans.
 
 **Livrable** : le script devient une piste audio sous-titrée.
 
-## Étape 6 — Visuels et montage
+## Étape 6 — Visuels et montage *(fait)*
 
 - Sélection de médias sous licence, liste de rejet appliquée
 - Construction de la timeline `jsonb`
@@ -67,7 +67,7 @@ par propriétaire, et un parcours navigateur complet sur les trois écrans.
 
 **Livrable** : une timeline complète, prévisualisable.
 
-## Étape 7 — Rendu vidéo
+## Étape 7 — Rendu vidéo *(fait)*
 
 - Graphe de filtres FFmpeg : 1080×1920, incrustation des sous-titres, mixage
 - Vignette, upload vers le stockage, URL signée

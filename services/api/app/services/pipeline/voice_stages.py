@@ -16,7 +16,7 @@ from app.services.voice import VoiceUnavailable, get_voice
 logger = logging.getLogger(__name__)
 
 
-async def _replace_assets(context: StageContext, kinds: list[MediaKind]) -> None:
+async def replace_assets(context: StageContext, kinds: list[MediaKind]) -> None:
     """Efface les fichiers d'un type avant de les refaire : pas d'empilement."""
     result = await context.session.execute(
         select(MediaAsset).where(
@@ -46,7 +46,7 @@ async def enregistrer_la_voix(context: StageContext) -> dict[str, Any]:
 
     provider = get_voice()
     folder = media.project_dir(context.project.id, "voix")
-    await _replace_assets(context, [MediaKind.VOIX, MediaKind.AUDIO])
+    await replace_assets(context, [MediaKind.VOIX, MediaKind.AUDIO])
 
     parts: list[Any] = []
     timings: list[dict[str, Any]] = []
@@ -145,7 +145,7 @@ async def aligner_les_sous_titres(context: StageContext) -> dict[str, Any]:
     if not cues:
         raise StageFailed("Aucun sous-titre n'a pu etre produit.")
 
-    await _replace_assets(context, [MediaKind.SOUS_TITRES])
+    await replace_assets(context, [MediaKind.SOUS_TITRES])
     folder = media.project_dir(context.project.id, "sous-titres")
     written: list[str] = []
 
