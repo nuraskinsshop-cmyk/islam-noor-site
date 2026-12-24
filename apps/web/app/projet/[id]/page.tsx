@@ -4,7 +4,16 @@ import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { ApiError, projects, script as scriptApi, type Project, type Script } from "@/lib/api";
+import {
+  ApiError,
+  job as jobApi,
+  projects,
+  script as scriptApi,
+  type Job,
+  type Project,
+  type Script,
+} from "@/lib/api";
+import { JobProgress } from "@/components/job-progress";
 import { StatusPill } from "@/components/status-pill";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -26,6 +35,8 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
   const router = useRouter();
   const [project, setProject] = useState<Project | null>(null);
   const [draft, setDraft] = useState<Script | null>(null);
+  const [run, setRun] = useState<Job | null>(null);
+  const [starting, setStarting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +51,12 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
         // 404 attendu tant que le script n'existe pas : ce n'est pas une erreur.
         if (!(caught instanceof ApiError && caught.status === 404)) throw caught;
         setDraft(null);
+      }
+      try {
+        setRun(await jobApi.get(id));
+      } catch (caught) {
+        if (!(caught instanceof ApiError && caught.status === 404)) throw caught;
+        setRun(null);
       }
       setError(null);
     } catch (caught) {
@@ -56,6 +73,25 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Tant que la production tourne, on suit le flux plutot que d'interroger
+  // le serveur en boucle ; a la fin, on relit le script une fois.
+  useEffect(() => {
+    if (!run || run.is_finished) return;
+    return jobApi.watch(id, setRun, () => void load());
+  }, [id, run, load]);
+
+  async function handleProduce(retry: boolean) {
+    setStarting(true);
+    setError(null);
+    try {
+      setRun(retry ? await jobApi.retry(id) : await jobApi.start(id));
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Lancement impossible.");
+    } finally {
+      setStarting(false);
+    }
+  }
 
   async function handleGenerate() {
     setGenerating(true);
@@ -111,6 +147,26 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
           {error}
         </p>
       ) : null}
+
+      {run ? (
+        <JobProgress job={run} onRetry={() => void handleProduce(true)} />
+      ) : (
+        <section className="flex flex-col gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+          <h2 className="text-lg font-medium">Production</h2>
+          <p className="text-sm text-[var(--color-muted)]">
+            Lancez la chaîne : écriture, rattachement des sources, contrôle de
+            conformité. Chaque étape est reprise là où elle s&apos;arrête.
+          </p>
+          <button
+            type="button"
+            onClick={() => void handleProduce(false)}
+            disabled={starting}
+            className="self-start rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-[var(--color-accent-contrast)] disabled:opacity-50"
+          >
+            {starting ? "Lancement…" : "Lancer la production"}
+          </button>
+        </section>
+      )}
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

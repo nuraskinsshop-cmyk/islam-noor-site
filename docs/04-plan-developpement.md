@@ -42,7 +42,7 @@ par propriétaire, et un parcours navigateur complet sur les trois écrans.
 
 **Livrable** : une idée produit un script en scènes, chaque citation vérifiée.
 
-## Étape 4 — File de tâches et progression
+## Étape 4 — File de tâches et progression *(fait)*
 
 - Worker ARQ, création de `render_jobs`
 - Étapes reprenables, journalisation par `job_id`

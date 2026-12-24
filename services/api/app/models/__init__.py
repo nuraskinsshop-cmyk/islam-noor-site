@@ -18,6 +18,7 @@ from app.models.enums import (
     UserRole,
     VideoFormat,
 )
+from app.models.job import JobStep, RenderJob
 from app.models.project import Project
 from app.models.script import Scene, Script
 from app.models.social_account import SocialAccount
@@ -30,7 +31,9 @@ __all__ = [
     "JobStatus",
     "MediaKind",
     "OAuthIdentity",
+    "JobStep",
     "Project",
+    "RenderJob",
     "ProjectStatus",
     "PublicationStatus",
     "Scene",

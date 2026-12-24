@@ -199,3 +199,64 @@ export const script = {
   generate: (projectId: string) =>
     apiFetch<Script>(`/projects/${projectId}/script`, { method: "POST" }),
 };
+
+export type JobStage =
+  | "idee" | "script" | "sources" | "controle" | "voix"
+  | "alignement" | "visuels" | "montage" | "rendu" | "publication";
+
+export type JobStatus = "en_attente" | "en_cours" | "termine" | "echec" | "annule";
+
+export interface JobStep {
+  stage: JobStage;
+  position: number;
+  status: JobStatus;
+  detail: string | null;
+  error: string | null;
+  duration_seconds: number | null;
+}
+
+export interface Job {
+  id: string;
+  project_id: string;
+  status: JobStatus;
+  current_stage: JobStage | null;
+  error: string | null;
+  attempt: number;
+  progress: number;
+  is_finished: boolean;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  steps: JobStep[];
+}
+
+export const job = {
+  get: (projectId: string) => apiFetch<Job>(`/projects/${projectId}/job`),
+  start: (projectId: string) =>
+    apiFetch<Job>(`/projects/${projectId}/job`, { method: "POST" }),
+  retry: (projectId: string) =>
+    apiFetch<Job>(`/projects/${projectId}/job/retry`, { method: "POST" }),
+
+  /**
+   * Flux de progression. Le navigateur garde la connexion ouverte : pas de
+   * sondage en boucle, et l'avancement s'affiche dès qu'il change.
+   * Retourne la fonction qui ferme le flux.
+   */
+  watch: (projectId: string, onUpdate: (job: Job) => void, onEnd?: () => void) => {
+    const source = new EventSource(`${API_URL}/projects/${projectId}/job/events`, {
+      withCredentials: true,
+    });
+    source.addEventListener("progression", (event) => {
+      onUpdate(JSON.parse((event as MessageEvent).data) as Job);
+    });
+    source.addEventListener("fin", () => {
+      source.close();
+      onEnd?.();
+    });
+    source.onerror = () => {
+      source.close();
+      onEnd?.();
+    };
+    return () => source.close();
+  },
+};

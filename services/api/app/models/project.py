@@ -10,6 +10,7 @@ from app.models.enums import ProjectStatus, VideoFormat
 from app.models.mixins import TimestampMixin, UUIDMixin
 
 if TYPE_CHECKING:
+    from app.models.job import RenderJob
     from app.models.script import Script
     from app.models.user import User
 
@@ -48,6 +49,9 @@ class Project(UUIDMixin, TimestampMixin, Base):
     requires_human_review: Mapped[bool] = mapped_column(default=True, nullable=False)
 
     owner: Mapped["User"] = relationship(back_populates="projects")
+    jobs: Mapped[list["RenderJob"]] = relationship(
+        back_populates="project", cascade="all, delete-orphan", order_by="RenderJob.created_at"
+    )
     script: Mapped["Script | None"] = relationship(
         back_populates="project", cascade="all, delete-orphan", uselist=False
     )
