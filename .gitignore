@@ -23,3 +23,6 @@ media/
 # artefacts generes par TypeScript / Next
 *.tsbuildinfo
 next-env.d.ts
+
+# Instantanés Redis écrits par un serveur lancé depuis ce dossier.
+*.rdb

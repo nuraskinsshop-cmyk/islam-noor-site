@@ -9,11 +9,12 @@ import uuid
 from collections.abc import AsyncIterator
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, SessionDep, rate_limited
 from app.core.database import SessionFactory
+from app.core.ratelimit import PRODUCTION
 from app.models.enums import JobStatus
 from app.models.project import Project
 from app.schemas.job import JobPublic
@@ -38,7 +39,12 @@ async def _owned(session: SessionDep, project_id: uuid.UUID, user: CurrentUser) 
     return project
 
 
-@router.post("", response_model=JobPublic, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "",
+    response_model=JobPublic,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(rate_limited(PRODUCTION, "production"))],
+)
 async def start(
     project_id: uuid.UUID,
     user: CurrentUser,

@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     llm_model: str = "claude-sonnet-4-5"
 
     # Stockage local des fichiers produits (voix, sous-titres, video).
+    log_level: str = "INFO"
     storage_dir: str = "./var/media"
 
     # Synthese vocale. Sans cle, la chaine bascule sur espeak-ng.

@@ -3,12 +3,13 @@
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, SessionDep, rate_limited
+from app.core.ratelimit import PUBLICATION as PUBLICATION_LIMIT
 from app.models.enums import PublicationStatus, SocialPlatform
 from app.models.publication import Publication
 from app.services import autonomy, publishing
@@ -67,7 +68,11 @@ async def readiness(
     return ReadinessPublic(autonomous_ready=verdict.passes, reasons=verdict.reasons)
 
 
-@router.post("", response_model=PublicationPublic)
+@router.post(
+    "",
+    response_model=PublicationPublic,
+    dependencies=[Depends(rate_limited(PUBLICATION_LIMIT, "publication"))],
+)
 async def publish(
     project_id: uuid.UUID, user: CurrentUser, session: SessionDep
 ) -> PublicationPublic:

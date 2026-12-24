@@ -2,9 +2,10 @@
 
 import uuid
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, SessionDep, rate_limited
+from app.core.ratelimit import ECRITURE
 from app.schemas.script import ScriptPublic
 from app.services import projects as projects_service
 from app.services import scripts as scripts_service
@@ -22,7 +23,12 @@ async def _owned_project(session: SessionDep, project_id: uuid.UUID, user: Curre
     return project
 
 
-@router.post("", response_model=ScriptPublic, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=ScriptPublic,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limited(ECRITURE, "ecriture"))],
+)
 async def generate(
     project_id: uuid.UUID, user: CurrentUser, session: SessionDep
 ) -> ScriptPublic:

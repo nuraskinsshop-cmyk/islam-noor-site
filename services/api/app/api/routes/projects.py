@@ -3,9 +3,10 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, SessionDep, rate_limited
+from app.core.ratelimit import ECRITURE
 from app.models.enums import ProjectStatus
 from app.schemas.project import ProjectCreate, ProjectPage, ProjectPublic, ProjectUpdate
 from app.services import projects as projects_service
@@ -31,7 +32,9 @@ async def list_projects(
     )
 
 
-@router.post("", response_model=ProjectPublic, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=ProjectPublic, status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limited(ECRITURE, "ecriture"))],
+)
 async def create_project(
     payload: ProjectCreate, user: CurrentUser, session: SessionDep
 ) -> ProjectPublic:

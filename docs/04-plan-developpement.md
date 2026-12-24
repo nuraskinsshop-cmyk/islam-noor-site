@@ -91,7 +91,7 @@ par propriétaire, et un parcours navigateur complet sur les trois écrans.
 
 **Livrable** : une idée en entrée, une vidéo publiée en sortie.
 
-## Étape 10 — Durcissement
+## Étape 10 — Durcissement *(fait)*
 
 - Tests : unitaires sur le pipeline, intégration sur l'API, bout en bout sur le studio
 - Limitation de débit, Sentry, métriques
