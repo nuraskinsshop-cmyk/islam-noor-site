@@ -354,7 +354,9 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
                     : "Publier sur TikTok"}
               </button>
               <p className="text-xs text-[var(--color-muted)]">
-                Rejouer cet envoi ne publiera jamais la vidéo deux fois.
+                Rejouer cet envoi ne publiera jamais la vidéo deux fois. Le
+                compte de publication se relie dans les{" "}
+                <a href="/reglages" className="underline">réglages</a>.
               </p>
             </>
           )}

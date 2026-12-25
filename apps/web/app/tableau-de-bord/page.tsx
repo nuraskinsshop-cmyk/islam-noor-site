@@ -108,6 +108,12 @@ export default function TableauDeBordPage() {
         >
           Sources
         </a>
+        <a
+          href="/reglages"
+          className="rounded-md border border-[var(--color-border)] px-3 py-2 text-sm transition-colors hover:bg-[var(--color-surface)]"
+        >
+          Réglages
+        </a>
         <button
           type="button"
           onClick={handleLogout}

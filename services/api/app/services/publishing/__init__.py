@@ -9,13 +9,12 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import decrypt_token
 from app.models.enums import MediaKind, ProjectStatus, PublicationStatus, SocialPlatform
 from app.models.media import MediaAsset
 from app.models.project import Project
 from app.models.publication import Publication, PublicationAttempt
 from app.models.social_account import SocialAccount
-from app.services import media
+from app.services import media, social
 from app.services.publishing.base import Publisher, PublishError
 from app.services.publishing.tiktok import TikTokPublisher
 from app.services.scripts import load_script
@@ -150,11 +149,12 @@ async def send(
         raise PublicationRefused(f"La plateforme {publication.platform} n'est pas gérée.")
 
     account = await _linked_account(session, user_id=user_id, platform=publication.platform)
-    token = decrypt_token(account.access_token_encrypted)
-    if not token:
-        raise PublicationRefused(
-            "Le jeton du compte relié est illisible. Reliez le compte à nouveau."
-        )
+    # Le jeton TikTok dure 24 h : on le renouvelle juste avant l'envoi
+    # plutot que de decouvrir son expiration au milieu du televersement.
+    try:
+        token = await social.usable_token(session, account=account)
+    except social.LinkError as error:
+        raise PublicationRefused(str(error)) from error
 
     asset = await _final_video(session, project.id)
     publication.attempts += 1

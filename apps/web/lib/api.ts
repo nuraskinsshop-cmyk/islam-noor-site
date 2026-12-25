@@ -318,3 +318,24 @@ export const publication = {
   send: (projectId: string) =>
     apiFetch<Publication>(`/projects/${projectId}/publication`, { method: "POST" }),
 };
+
+export interface SocialAccount {
+  id: string;
+  platform: string;
+  handle: string | null;
+  scopes: string | null;
+  token_expires_at: string | null;
+  is_token_expired: boolean;
+}
+
+export interface AccountsResponse {
+  accounts: SocialAccount[];
+  tiktok_configured: boolean;
+}
+
+export const accounts = {
+  list: () => apiFetch<AccountsResponse>("/comptes"),
+  linkUrl: () => `${API_URL}/comptes/tiktok/lier`,
+  unlink: (id: string) =>
+    apiFetch<void>(`/comptes/${id}`, { method: "DELETE" }),
+};

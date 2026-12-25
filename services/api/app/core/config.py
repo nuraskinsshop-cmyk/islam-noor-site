@@ -33,6 +33,11 @@ class Settings(BaseSettings):
     github_client_id: str = ""
     github_client_secret: str = ""
 
+    # Rattachement du compte de publication. La cle est publique, le
+    # secret ne l'est pas : il ne sort jamais du serveur.
+    tiktok_client_key: str = ""
+    tiktok_client_secret: str = ""
+
     storage_endpoint: str = ""
     storage_bucket: str = "noor-studio"
     storage_access_key: str = ""
