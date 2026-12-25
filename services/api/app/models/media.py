@@ -37,6 +37,10 @@ class MediaAsset(Base):
     bytes_size: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     duration_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
 
+    # Cle dans le stockage objet, quand la piece y a ete archivee. Nulle
+    # tant que le fichier ne vit que sur le disque de travail.
+    remote_key: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
     # Qui l'a produit, avec quels reglages : indispensable pour refaire a l'identique.
     producer: Mapped[str] = mapped_column(String(80), nullable=False)
     meta: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)

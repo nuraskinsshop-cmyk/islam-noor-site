@@ -13,8 +13,15 @@ import shutil
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from app.core.config import get_settings
+from app.models.enums import MediaKind
+
+if TYPE_CHECKING:
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from app.models.media import MediaAsset
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -140,3 +147,74 @@ async def silence(destination: Path, seconds: float) -> None:
 
 def tool_available(name: str) -> bool:
     return shutil.which(name) is not None
+
+
+# --- Archivage vers le stockage objet ------------------------------------
+
+# Ce qu'on garde durablement. Les fichiers intermediaires (fonds, pistes
+# de travail) restent sur le disque : les refaire coute moins cher que
+# les stocker.
+DURABLE_KINDS = frozenset({MediaKind.VIDEO, MediaKind.MINIATURE, MediaKind.VOIX,
+                           MediaKind.SOUS_TITRES, MediaKind.AUDIO})
+
+
+def remote_key_for(project_id: uuid.UUID, relative: str) -> str:
+    """Cle objet d'une piece : son chemin relatif, tel quel.
+
+    Garder l'arborescence plutot que le seul nom de fichier evite qu'une
+    piece en ecrase une autre : `rendu/video.mp4` et `fonds/video.mp4`
+    portent le meme nom.
+    """
+    return str(Path(relative).as_posix())
+
+
+async def archive(asset: "MediaAsset") -> bool:
+    """Televerse une piece durable. Rend vrai si elle est desormais distante.
+
+    Un echec de televersement n'interrompt pas la production : la video
+    existe sur le disque, elle est simplement moins durable. On le
+    journalise plutot que de perdre un rendu de quarante secondes.
+    """
+    from app.services.storage import StorageError, get_storage
+
+    storage = get_storage()
+    if not storage.is_remote or asset.kind not in DURABLE_KINDS or asset.remote_key:
+        return bool(asset.remote_key)
+
+    key = remote_key_for(asset.project_id, asset.path)
+    try:
+        await storage.upload(absolute_path(asset.path), key, content_type=asset.mime_type)
+    except StorageError:
+        logger.warning("Archivage de %s impossible ; le fichier reste local.", asset.path,
+                       exc_info=True)
+        return False
+    asset.remote_key = key
+    return True
+
+
+async def archive_all(session: "AsyncSession", project_id: uuid.UUID) -> int:
+    """Archive toutes les pieces durables d'un projet pas encore televersees.
+
+    Appele une fois, a la fin du rendu, plutot que dispersee dans chaque
+    etape : une etape ajoutee plus tard serait couverte sans rien changer
+    ici, et c'est exactement le genre d'oubli qui ne se voit qu'en
+    production, quand le conteneur a ete remplace.
+    """
+    from sqlalchemy import select
+
+    from app.models.media import MediaAsset
+
+    result = await session.execute(
+        select(MediaAsset).where(
+            MediaAsset.project_id == project_id,
+            MediaAsset.kind.in_(DURABLE_KINDS),
+            MediaAsset.remote_key.is_(None),
+        )
+    )
+    archivees = 0
+    for asset in result.scalars().all():
+        if await archive(asset):
+            archivees += 1
+    if archivees:
+        await session.flush()
+    return archivees

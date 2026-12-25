@@ -8,8 +8,8 @@ une URL.
 
 import uuid
 
-from fastapi import APIRouter, HTTPException, status
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, HTTPException, Response, status
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 
@@ -18,6 +18,7 @@ from app.models.enums import MediaKind
 from app.models.media import MediaAsset
 from app.services import media as media_service
 from app.services import projects as projects_service
+from app.services.storage import StorageError, get_storage
 
 router = APIRouter(prefix="/projects/{project_id}/media", tags=["media"])
 
@@ -74,14 +75,32 @@ async def listing(
 @router.get("/{asset_id}/fichier")
 async def download(
     project_id: uuid.UUID, asset_id: uuid.UUID, user: CurrentUser, session: SessionDep
-) -> FileResponse:
+) -> Response:
+    """Sert le fichier, d'où qu'il vienne.
+
+    Le propriétaire est vérifié ici, avant toute chose. Quand la pièce est
+    archivée, on renvoie vers un lien signé de courte durée plutôt que de
+    faire transiter la vidéo par l'API : c'est le travail du stockage.
+    """
     asset = await _owned_asset(session, project_id, asset_id, user)
+
+    if asset.remote_key:
+        try:
+            url = await get_storage().signed_url(asset.remote_key)
+        except StorageError as error:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Le stockage des médias est injoignable.",
+            ) from error
+        if url:
+            return RedirectResponse(url, status_code=status.HTTP_307_TEMPORARY_REDIRECT)
+
     path = media_service.absolute_path(asset.path)
     if not path.exists():
         raise HTTPException(
             status_code=status.HTTP_410_GONE,
             detail=(
-                "Le fichier a ete produit mais n'est plus sur le disque. "
+                "Le fichier a été produit mais n'est plus disponible. "
                 "Relancez la production."
             ),
         )

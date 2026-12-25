@@ -8,6 +8,8 @@ version = "0.1.0"
 description = "API et pipeline de production video de Noor Studio"
 requires-python = ">=3.12"
 dependencies = [
+    # Stockage objet compatible S3 (AWS, Supabase, MinIO).
+    "boto3>=1.35",
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
     "pydantic>=2.9",
@@ -32,6 +34,8 @@ dev = [
     "mypy>=1.13",
     # Comparaison du schema migre aux modeles : pilote synchrone.
     "psycopg2-binary>=2.9",
+    # Vrai serveur S3 local : les tests de stockage parlent le protocole.
+    "moto[server]>=5.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -47,8 +51,10 @@ select = ["E", "F", "I", "UP", "B", "ASYNC", "S"]
 ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
-# Les jetons des tests sont des valeurs factices, pas des secrets.
-"tests/*" = ["S105", "S106"]
+# Les jetons des tests sont des valeurs factices, pas des secrets ; et
+# ecrire quelques kilo-octets de fixture bloque la boucle sans
+# consequence, contrairement au meme geste en production.
+"tests/*" = ["S105", "S106", "ASYNC240"]
 
 [tool.mypy]
 python_version = "3.12"

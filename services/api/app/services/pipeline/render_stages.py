@@ -179,34 +179,36 @@ async def rendre_la_video(context: StageContext) -> dict[str, Any]:
     if measured["audio_codec"] is None:
         raise StageFailed("La video est sortie sans piste audio.")
 
-    context.session.add(
-        MediaAsset(
-            project_id=context.project.id,
-            kind=MediaKind.VIDEO,
-            path=media.relative_path(final),
-            mime_type="video/mp4",
-            bytes_size=measured["bytes"],
-            duration_seconds=measured["duration"],
-            producer="ffmpeg",
-            meta=measured,
-        )
+    video_asset = MediaAsset(
+        project_id=context.project.id,
+        kind=MediaKind.VIDEO,
+        path=media.relative_path(final),
+        mime_type="video/mp4",
+        bytes_size=measured["bytes"],
+        duration_seconds=measured["duration"],
+        producer="ffmpeg",
+        meta=measured,
     )
-    context.session.add(
-        MediaAsset(
-            project_id=context.project.id,
-            kind=MediaKind.MINIATURE,
-            path=media.relative_path(cover),
-            mime_type="image/jpeg",
-            bytes_size=cover.stat().st_size,
-            duration_seconds=None,
-            producer="ffmpeg",
-            meta={"source": "image de la video"},
-        )
+    cover_asset = MediaAsset(
+        project_id=context.project.id,
+        kind=MediaKind.MINIATURE,
+        path=media.relative_path(cover),
+        mime_type="image/jpeg",
+        bytes_size=cover.stat().st_size,
+        duration_seconds=None,
+        producer="ffmpeg",
+        meta={"source": "image de la video"},
     )
+    context.session.add_all([video_asset, cover_asset])
     await context.session.flush()
+
+    # Archivage vers le stockage objet quand il est configuré. Un échec
+    # n'annule pas le rendu : la vidéo existe, elle est juste moins durable.
+    archivees = await media.archive_all(context.session, context.project.id)
 
     return {
         **measured,
+        "archivees": archivees,
         "video_path": media.relative_path(final),
         "thumbnail_path": media.relative_path(cover),
         "detail": (
