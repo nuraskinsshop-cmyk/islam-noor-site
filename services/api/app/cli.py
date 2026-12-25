@@ -116,6 +116,17 @@ async def command_corpus_stats() -> int:
     return 0
 
 
+async def command_verifier_corpus() -> int:
+    """Controle d'integrite, a lancer apres chaque import."""
+    from app.services.corpus_integrity import verifier
+
+    async with SessionFactory() as session:
+        rapport = await verifier(session)
+
+    print(rapport.resume())
+    return 0 if rapport.intact else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="app.cli", description="Administration Noor Studio")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -124,10 +135,16 @@ def main() -> int:
     importer.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
 
     sub.add_parser("corpus-stats", help="Etat du corpus")
+    sub.add_parser(
+        "verifier-corpus",
+        help="Comparer le corpus au decoupage canonique (sortie non nulle si incomplet)",
+    )
 
     args = parser.parse_args()
     if args.command == "import-quran":
         return asyncio.run(command_import_quran(args.cache_dir))
+    if args.command == "verifier-corpus":
+        return asyncio.run(command_verifier_corpus())
     return asyncio.run(command_corpus_stats())
 
 

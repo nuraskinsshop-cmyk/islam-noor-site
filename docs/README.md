@@ -9,6 +9,7 @@ vidéo automatisée adossée au site `islam-noor-site`.
 | [02 — Architecture](./02-architecture.md) | Composants, choix techniques, pipeline en 10 étapes, modèle de données, sécurité |
 | [03 — Maquettes](./03-maquettes.md) | Écrans, système visuel, priorisation des fonctionnalités |
 | [04 — Plan](./04-plan-developpement.md) | Développement en 11 étapes livrables |
+| [05 — Exploitation](./05-exploitation.md) | Installer, configurer, lancer, vérifier, déployer |
 
 ## Démarrage local
 
