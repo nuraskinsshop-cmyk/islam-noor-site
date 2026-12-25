@@ -1,0 +1,28 @@
+.env
+.env.local
+*.pyc
+__pycache__/
+.venv/
+venv/
+node_modules/
+.next/
+out/
+dist/
+build/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+media/
+*.mp4
+*.wav
+.DS_Store
+
+# artefacts de build Python
+*.egg-info/
+
+# artefacts generes par TypeScript / Next
+*.tsbuildinfo
+next-env.d.ts
+
+# Instantanés Redis écrits par un serveur lancé depuis ce dossier.
+*.rdb
