@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 
 import { ApiError, sources, type Source } from "@/lib/api";
 
+// Taille d'une page de résultats : assez pour parcourir, assez peu
+// pour que la liste reste légère sur un téléphone.
+const PAR_PAGE = 20;
+
 const THEME_LABELS: Record<string, string> = {
   patience: "Patience",
   gratitude: "Gratitude",
@@ -38,6 +42,7 @@ export default function BibliothequePage() {
   const [items, setItems] = useState<Source[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -53,7 +58,7 @@ export default function BibliothequePage() {
       const page = await sources.search({
         q: query || undefined,
         theme: theme ?? undefined,
-        limit: 20,
+        limit: PAR_PAGE,
       });
       setItems(page.items);
       setTotal(page.total);
@@ -68,6 +73,26 @@ export default function BibliothequePage() {
       setLoading(false);
     }
   }, [query, theme, router]);
+
+  // Page suivante : on ajoute à la liste au lieu de la remplacer, pour
+  // ne pas perdre la position de lecture.
+  const loadMore = useCallback(async () => {
+    setLoadingMore(true);
+    try {
+      const page = await sources.search({
+        q: query || undefined,
+        theme: theme ?? undefined,
+        limit: PAR_PAGE,
+        offset: items.length,
+      });
+      setItems((actuels) => [...actuels, ...page.items]);
+      setTotal(page.total);
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Chargement impossible.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [query, theme, items.length]);
 
   // Recherche differee : on n'interroge pas le serveur a chaque frappe.
   useEffect(() => {
@@ -100,7 +125,7 @@ export default function BibliothequePage() {
             type="button"
             onClick={() => setTheme(null)}
             aria-pressed={theme === null}
-            className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+            className={`rounded-full border px-3.5 py-2.5 text-xs transition-colors ${
               theme === null
                 ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
                 : "border-[var(--color-border)] text-[var(--color-muted)]"
@@ -114,7 +139,7 @@ export default function BibliothequePage() {
               type="button"
               onClick={() => setTheme(name === theme ? null : name)}
               aria-pressed={name === theme}
-              className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+              className={`rounded-full border px-3.5 py-2.5 text-xs transition-colors ${
                 name === theme
                   ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
                   : "border-[var(--color-border)] text-[var(--color-muted)] hover:border-[var(--color-accent)]"
@@ -171,6 +196,23 @@ export default function BibliothequePage() {
           </li>
         ))}
       </ul>
+
+      {items.length > 0 && items.length < total ? (
+        <div className="flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void loadMore()}
+            disabled={loadingMore}
+            className="rounded-md border border-[var(--color-border)] px-5 py-2.5 text-sm transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] disabled:opacity-50"
+          >
+            {loadingMore ? "Chargement…" : "Charger la suite"}
+          </button>
+          <p className="text-xs text-[var(--color-muted)]">
+            <span className="tabular-nums">{items.length}</span> sur{" "}
+            <span className="tabular-nums">{total}</span>
+          </p>
+        </div>
+      ) : null}
 
       {!loading && items.length === 0 ? (
         <p className="rounded-md border border-dashed border-[var(--color-border)] px-6 py-10 text-center text-sm text-[var(--color-muted)]">

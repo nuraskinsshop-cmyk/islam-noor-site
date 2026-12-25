@@ -170,12 +170,14 @@ export default function TableauDeBordPage() {
           {items.map((project) => (
             <li
               key={project.id}
-              className="flex flex-wrap items-center justify-between gap-4 bg-[var(--color-surface)] px-5 py-4"
+              className="relative flex flex-wrap items-center justify-between gap-4 bg-[var(--color-surface)] px-5 py-4"
             >
               <div className="flex min-w-0 flex-col gap-1">
+                {/* Lien étiré : la carte entière est la cible tactile, sans
+                    imbriquer le bouton Supprimer dans un lien. */}
                 <a
                   href={`/projet/${project.id}`}
-                  className="truncate font-medium hover:text-[var(--color-accent)] hover:underline"
+                  className="truncate font-medium after:absolute after:inset-0 after:content-[''] hover:text-[var(--color-accent)] hover:underline"
                 >
                   {project.title}
                 </a>
@@ -189,7 +191,7 @@ export default function TableauDeBordPage() {
               <button
                 type="button"
                 onClick={() => handleDelete(project.id)}
-                className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-xs transition-colors hover:border-[var(--color-state-failed)] hover:text-[var(--color-state-failed)]"
+                className="relative z-10 rounded-md border border-[var(--color-border)] px-3 py-2.5 text-xs transition-colors hover:border-[var(--color-state-failed)] hover:text-[var(--color-state-failed)]"
               >
                 Supprimer
               </button>

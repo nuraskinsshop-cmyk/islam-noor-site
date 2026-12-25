@@ -169,7 +169,7 @@ export default function StudioPage({ params }: { params: Promise<{ id: string }>
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-12">
       <nav className="text-sm">
-        <Link href="/tableau-de-bord" className="text-[var(--color-muted)] hover:underline">
+        <Link href="/tableau-de-bord" className="-mx-2 -my-2 inline-block px-2 py-2.5 text-[var(--color-muted)] hover:underline">
           ← Tableau de bord
         </Link>
       </nav>

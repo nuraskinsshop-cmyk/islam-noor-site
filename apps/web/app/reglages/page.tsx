@@ -51,7 +51,10 @@ function Reglages() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-10 sm:px-6">
       <div className="flex flex-col gap-2">
-        <Link href="/tableau-de-bord" className="text-sm text-[var(--color-muted)] hover:underline">
+        <Link
+          href="/tableau-de-bord"
+          className="-mx-2 -my-2 inline-block px-2 py-2.5 text-sm text-[var(--color-muted)] hover:underline"
+        >
           ← Tableau de bord
         </Link>
         <h1 className="text-2xl font-semibold">Réglages</h1>

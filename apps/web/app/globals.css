@@ -93,3 +93,22 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Cibles tactiles.
+   Sur un écran tactile, un bouton de 36 px se rate. On donne 44 px de
+   haut à tout ce qui s'actionne, sans toucher à la taille du texte ni
+   aux liens inscrits dans une phrase, qui ne sont pas des cibles
+   primaires. Le centrage évite que le texte se retrouve en haut de la
+   hauteur ainsi gagnée. */
+@media (pointer: coarse) {
+  button,
+  select,
+  [role="button"],
+  a.rounded-md,
+  a.rounded-full {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
